@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>心映</title>
+  <link
+    rel="icon"
+    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌿</text></svg>"
+  />
+  <style>
+    /* —— 样式保持不变（你的原样式） —— */
+    :root {
+      --bg-start: #e8f5ff;
+      --bg-end: #d7edff;
+      --ink: #1f2a37;
+      --muted: #6b7280;
+      --brand: #2ecc71;
+      --brand-dark: #27ae60;
+      --pri: #3498db;
+      --pri-dark: #277db8;
+      --card: #ffffff;
+      --glass: rgba(255, 255, 255, 0.92);
+      --ring: rgba(53, 165, 255, 0.25);
+      --shadow-1: 0 10px 25px rgba(0, 0, 0, 0.08);
+      --shadow-2: 0 18px 40px rgba(0, 0, 0, 0.12);
+      --radius-lg: 24px;
+      --radius-xl: 28px;
+      --radius-md: 14px;
+      --elevate: 0 8px 20px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      --btn-glow: 0 8px 24px rgba(52, 152, 219, 0.35);
+      --btn-glow-green: 0 8px 24px rgba(46, 204, 113, 0.35);
+    }
+    * { margin:0; padding:0; box-sizing:border-box; font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif; }
+    body { background:linear-gradient(135deg,var(--bg-start),var(--bg-end)); background-attachment:fixed; color:var(--ink); min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; position:relative; }
+    .btn{border:none;border-radius:16px;padding:14px 24px;font-size:1.05rem;font-weight:700;cursor:pointer;transition:transform .2s,box-shadow .2s,filter .2s;position:relative;box-shadow:var(--elevate);backdrop-filter:saturate(120%) blur(4px);letter-spacing:.2px;}
+    .btn::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0));mix-blend-mode:screen;}
+    .btn:active{transform:translateY(.5px) scale(.99);filter:saturate(.96);}
+    .btn-primary{color:#fff;background:linear-gradient(150deg,var(--pri),var(--pri-dark));box-shadow:var(--btn-glow);}
+    .btn-secondary{color:#fff;background:linear-gradient(150deg,var(--brand),var(--brand-dark));box-shadow:var(--btn-glow-green);}
+    .btn-ghost{background:rgba(255,255,255,.9);color:var(--ink);border:1.5px solid #e5e7eb;}
+    #login-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;max-width:420px;}
+    .login-card{background:var(--glass);border-radius:var(--radius-lg);padding:40px 30px;box-shadow:var(--shadow-1);text-align:center;width:100%;backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.55);}
+    .login-title{color:var(--ink);margin-bottom:26px;font-size:2rem;font-weight:800;letter-spacing:.5px;}
+    .password-input{width:100%;padding:16px 18px;border:2px solid #e5e7eb;border-radius:14px;font-size:1.05rem;margin-bottom:22px;transition:.25s;background:rgba(255,255,255,.85);box-shadow:inset 0 2px 5px rgba(0,0,0,.05);}
+    .password-input:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 4px rgba(46,204,113,.2);}
+    #app{display:none;width:100%;max-width:1200px;padding:25px;min-height:85vh;position:relative;}
+    .main-card{width:100%;height:80vh;background:var(--card);border-radius:var(--radius-xl);box-shadow:var(--shadow-2);border:1px solid #eef2f7;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start;margin:0 auto 100px;position:relative;}
+    .themes-container{flex:1;position:relative;padding:26px;overflow:auto;background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.6));}
+    .theme-circle{width:130px;height:130px;border-radius:50%;background:linear-gradient(145deg,#a8e6cf 0%,#7dcfa4 100%);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:grab;user-select:none;text-align:center;padding:14px;font-weight:700;font-size:1.2rem;word-break:break-word;position:absolute;box-shadow:0 12px 28px rgba(0,0,0,.12),inset 0 2px 3px rgba(255,255,255,.6);transition:box-shadow .2s,transform .2s;touch-action:none;letter-spacing:.5px;line-height:1.4;}
+    .theme-circle:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(0,0,0,.16);}
+    .theme-circle:active{cursor:grabbing;}
+    .delete-theme,.rename-theme{position:absolute;top:-8px;width:30px;height:30px;border-radius:50%;color:#fff;display:none;align-items:center;justify-content:center;font-weight:bold;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.2);transition:transform .2s;z-index:10;}
+    .delete-theme{right:-8px;background:#e74c3c;font-size:16px;}
+    .rename-theme{left:-8px;background:#3498db;font-size:14px;}
+    .delete-theme:hover,.rename-theme:hover{transform:scale(1.1);}
+    .theme-circle.deleting .delete-theme,.theme-circle.deleting .rename-theme{display:flex;}
+    .bottom-buttons{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));display:flex;justify-content:space-between;pointer-events:none;z-index:100;}
+    .bottom-buttons button{pointer-events:auto;}
+    #theme-view{display:none;}
+    .theme-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px;}
+    .back-btn,.theme-add-btn{font-size:1.08rem;padding:14px 28px;border-radius:14px;}
+    .subthemes-container{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:30px;padding:20px;}
+    .subtheme-card{border-radius:18px;padding:28px 22px;box-shadow:0 10px 25px rgba(0,0,0,.09);cursor:pointer;transition:.25s;text-align:center;font-size:1.4rem;color:var(--ink);min-height:160px;display:flex;align-items:center;justify-content:center;word-break:break-word;background:#fff;position:relative;}
+    .subtheme-card:hover{transform:translateY(-4px);box-shadow:0 16px 30px rgba(0,0,0,.14);}
+    .delete-subtheme,.rename-subtheme{position:absolute;top:-10px;width:30px;height:30px;border-radius:50%;color:#fff;display:none;align-items:center;justify-content:center;font-weight:bold;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.2);transition:transform .2s;z-index:10;}
+    .delete-subtheme{right:-10px;background:#e74c3c;font-size:16px;}
+    .rename-subtheme{left:-10px;background:#3498db;font-size:14px;}
+    .delete-subtheme:hover,.rename-subtheme:hover{transform:scale(1.1);}
+    .subtheme-card.deleting .delete-subtheme,.subtheme-card.deleting .rename-subtheme{display:flex;}
+    #subtheme-view{display:none;width:100%;height:100%;position:relative;}
+    .editor-container{width:100%;height:64vh;background:#fffef8;border:3px solid var(--brand);border-radius:18px;padding:22px;font-size:1.08rem;line-height:1.7;margin-bottom:16px;box-shadow:0 10px 22px rgba(0,0,0,.08);overflow:auto;}
+    .editor-container:focus{outline:none;box-shadow:0 0 0 4px var(--ring),0 10px 22px rgba(0,0,0,.08);}
+    .editor-back-btn{position:absolute;top:22px;right:22px;}
+    .toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 2px 0;margin-bottom:8px;}
+    .tool-btn{width:42px;height:42px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;background:linear-gradient(145deg,#fff,#f3f4f6);border:1px solid #e5e7eb;box-shadow:0 6px 14px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.6);transition:transform .15s, box-shadow .15s;}
+    .tool-btn:hover{transform:translateY(-1px);box-shadow:0 10px 18px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.6);}
+    .tool-btn:active{transform:translateY(0);}
+    .tool-btn svg{width:20px;height:20px;}
+    .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.45);z-index:1000;align-items:center;justify-content:center;}
+    .modal-content{background:rgba(255,255,255,.96);padding:32px;border-radius:18px;width:90%;max-width:460px;box-shadow:0 20px 40px rgba(0,0,0,.2);text-align:center;backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.6);}
+    .modal-input{width:100%;padding:14px 18px;border:2px solid #e5e7eb;border-radius:14px;font-size:1.05rem;margin-bottom:20px;transition:.25s;background:rgba(255,255,255,.85);box-shadow:inset 0 2px 5px rgba(0,0,0,.05);text-align:center;}
+    .modal-input:focus{border-color:var(--pri);outline:none;box-shadow:0 0 0 4px rgba(52,152,219,.2);}
+    .modal-actions{display:flex;justify-content:space-between;gap:16px;}
+    @media (max-width:768px){
+      .main-card{height:72vh;margin-bottom:88px;}
+      .bottom-buttons{flex-direction:column;gap:12px;align-items:stretch;left:12px;right:12px;}
+      .back-btn,.theme-add-btn{width:auto;text-align:center;}
+    }
+  </style>
+
+  <!-- PWA 相关（保持你的原设置） -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+
+</head>
+<body>
+  <!-- 登录页面 -->
+  <div id="login-screen">
+    <div class="login-card">
+      <h1 class="login-title">欢迎来到你的世界</h1>
+      <input type="password" class="password-input" placeholder="请输入访问密码" id="password-input" />
+      <button class="btn btn-secondary" id="login-btn">进入</button>
+    </div>
+  </div>
+
+  <!-- 主应用 -->
+  <div id="app">
+    <div id="main-view">
+      <div class="main-card" id="main-card">
+        <div class="themes-container" id="themes-container"></div>
+      </div>
+      <div class="bottom-buttons">
+        <button class="btn btn-primary" id="add-theme-btn">新增主题</button>
+        <button class="btn btn-ghost" id="logout-btn">退出</button>
+      </div>
+    </div>
+
+    <div id="theme-view">
+      <div class="theme-header">
+        <button class="btn btn-primary back-btn" id="back-to-main-btn">返回</button>
+        <button class="btn btn-ghost theme-add-btn" id="add-subtheme-btn">添加</button>
+      </div>
+      <div class="subthemes-container" id="subthemes-container"></div>
+    </div>
+
+    <div id="subtheme-view">
+      <button class="btn btn-secondary editor-back-btn" id="back-to-theme-btn">返回</button>
+      <div class="toolbar" id="toolbar">
+        <button class="tool-btn" id="decrease-font" title="减小字号" aria-label="减小字号">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h4l6-16h-4l-6 16z"/><path d="M14 13h7"/></svg>
+        </button>
+        <button class="tool-btn" id="increase-font" title="增大字号" aria-label="增大字号">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h4l6-16h-4l-6 16z"/><path d="M14 11h7"/><path d="M17.5 7.5v7"/></svg>
+        </button>
+        <button class="tool-btn" id="toggle-bold" title="加粗" aria-label="加粗">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6h6a3 3 0 0 1 0 6H7z"/><path d="M7 12h7a3 3 0 0 1 0 6H7z"/></svg>
+        </button>
+        <button class="tool-btn" id="toggle-italic" title="斜体" aria-label="斜体">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="4" x2="10" y2="4"/><line x1="14" y1="20" x2="5" y2="20"/><line x1="15" y1="4" x2="9" y2="20"/></svg>
+        </button>
+        <button class="tool-btn" id="toggle-underline" title="下划线" aria-label="下划线">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v6a6 6 0 0 0 12 0V4"/><line x1="4" y1="20" x2="20" y2="20"/></svg>
+        </button>
+      </div>
+      <div class="editor-container" id="content-editor" contenteditable="true" placeholder="在这里记录您的想法..."></div>
+    </div>
+  </div>
+
+  <!-- 三个模态（新增主题 / 新增小主题 / 删除确认 / 重命名） -->
+  <div class="modal" id="add-theme-modal">
+    <div class="modal-content">
+      <input type="text" class="modal-input" id="theme-name-input" placeholder="输入主题名称" />
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="cancel-add-theme">取消</button>
+        <button class="btn btn-ghost" id="confirm-add-theme">添加</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="add-subtheme-modal">
+    <div class="modal-content">
+      <input type="text" class="modal-input" id="subtheme-name-input" placeholder="输入小主题名称" />
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="cancel-add-subtheme">取消</button>
+        <button class="btn btn-ghost" id="confirm-add-subtheme">添加</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="delete-modal">
+    <div class="modal-content">
+      <input type="password" class="modal-input" id="delete-password-input" placeholder="请输入删除密码" />
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="cancel-delete">取消</button>
+        <button class="btn btn-ghost" id="confirm-delete">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="rename-modal">
+    <div class="modal-content">
+      <input type="text" class="modal-input" id="rename-input" placeholder="输入新名称" />
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="cancel-rename">取消</button>
+        <button class="btn btn-ghost" id="confirm-rename">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== 应用逻辑（含 Supabase 同步） ====== -->
+  <!-- 使用 ESM 版本的 supabase-js v2 -->
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    // 1) 你的 Supabase 项目配置 —— 已替换为你自己的
+    const SUPABASE_URL = "https://qrskqrueezidjfrokdje.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFyc2txcnVlZXppZGpmcm9rZGplIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTYzNjE3MjgsImV4cCI6MjA3MTkzNzcyOH0.52WuMxKEEmDEvslkicwni4M_oBO6kz1Loz5Oq-KuB2A";
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // 2) 共享文档键（固定成同一份数据；你也可以换成每用户一个 id 的策略）
+    const DOC_ID = "memory_tree_shared_v1_x3Zr6Qk9pLwA12";
+
+    // ===== 应用状态（沿用你的结构） =====
+    const AppState = {
+      ACCESS_PASSWORD: "222768",
+      DELETE_PASSWORD: "222768",
+      currentView: "main",
+      currentThemeId: null,
+      currentSubthemeId: null,
+      themes: [], // [{id,name,subthemes:[{id,name,content}], pos:{x,y}}]
+      deletingItem: null,
+      renamingItem: null,
+      nextTextColor: null,
+    };
+
+    // ===== DOM 引用（沿用你的结构） =====
+    const el = {
+      loginScreen: document.getElementById("login-screen"),
+      app: document.getElementById("app"),
+      passwordInput: document.getElementById("password-input"),
+      loginBtn: document.getElementById("login-btn"),
+      themesContainer: document.getElementById("themes-container"),
+      addThemeBtn: document.getElementById("add-theme-btn"),
+      logoutBtn: document.getElementById("logout-btn"),
+      addThemeModal: document.getElementById("add-theme-modal"),
+      themeNameInput: document.getElementById("theme-name-input"),
+      cancelAddTheme: document.getElementById("cancel-add-theme"),
+      confirmAddTheme: document.getElementById("confirm-add-theme"),
+      mainView: document.getElementById("main-view"),
+      themeView: document.getElementById("theme-view"),
+      backToMainBtn: document.getElementById("back-to-main-btn"),
+      subthemesContainer: document.getElementById("subthemes-container"),
+      addSubthemeBtn: document.getElementById("add-subtheme-btn"),
+      addSubthemeModal: document.getElementById("add-subtheme-modal"),
+      subthemeNameInput: document.getElementById("subtheme-name-input"),
+      cancelAddSubtheme: document.getElementById("cancel-add-subtheme"),
+      confirmAddSubtheme: document.getElementById("confirm-add-subtheme"),
+      subthemeView: document.getElementById("subtheme-view"),
+      backToThemeBtn: document.getElementById("back-to-theme-btn"),
+      contentEditor: document.getElementById("content-editor"),
+      deleteModal: document.getElementById("delete-modal"),
+      deletePasswordInput: document.getElementById("delete-password-input"),
+      cancelDelete: document.getElementById("cancel-delete"),
+      confirmDelete: document.getElementById("confirm-delete"),
+      renameModal: document.getElementById("rename-modal"),
+      renameInput: document.getElementById("rename-input"),
+      cancelRename: document.getElementById("cancel-rename"),
+      confirmRename: document.getElementById("confirm-rename"),
+      toolbar: document.getElementById("toolbar"),
+      decFont: document.getElementById("decrease-font"),
+      incFont: document.getElementById("increase-font"),
+      bold: document.getElementById("toggle-bold"),
+      italic: document.getElementById("toggle-italic"),
+      underline: document.getElementById("toggle-underline"),
+    };
+
+    // ===== 初始化 =====
+    async function initApp() {
+      await loadData();        // 先从 Supabase 读（失败则用本地缓存）
+      setupEvents();
+      renderThemes();
+      subscribeRealtime();     // 开启实时订阅
+    }
+
+    // ===== 事件绑定 =====
+    function setupEvents() {
+      el.loginBtn.addEventListener("click", handleLogin);
+      el.passwordInput.addEventListener("keypress", (e) => { if (e.key === "Enter") handleLogin(); });
+      el.logoutBtn.addEventListener("click", handleLogout);
+
+      el.addThemeBtn.addEventListener("click", () => showModal(el.addThemeModal));
+      el.cancelAddTheme.addEventListener("click", () => hideModal(el.addThemeModal));
+      el.confirmAddTheme.addEventListener("click", addNewTheme);
+
+      el.backToMainBtn.addEventListener("click", () => switchView("main"));
+
+      el.addSubthemeBtn.addEventListener("click", () => showModal(el.addSubthemeModal));
+      el.cancelAddSubtheme.addEventListener("click", () => hideModal(el.addSubthemeModal));
+      el.confirmAddSubtheme.addEventListener("click", addNewSubtheme);
+
+      el.backToThemeBtn.addEventListener("click", () => switchView("theme"));
+      el.contentEditor.addEventListener("input", saveContent);
+
+      el.cancelDelete.addEventListener("click", () => hideModal(el.deleteModal));
+      el.confirmDelete.addEventListener("click", confirmDelete);
+
+      el.cancelRename.addEventListener("click", () => hideModal(el.renameModal));
+      el.confirmRename.addEventListener("click", confirmRename);
+
+      el.bold.addEventListener("click", () => execCmd("bold"));
+      el.italic.addEventListener("click", () => execCmd("italic"));
+      el.underline.addEventListener("click", () => execCmd("underline"));
+      el.incFont.addEventListener("click", () => changeFontSize(1));
+      el.decFont.addEventListener("click", () => changeFontSize(-1));
+
+      window.addEventListener("resize", () => updateThemesContainerHeight());
+    }
+
+    // ===== 登录/退出（沿用） =====
+    function handleLogin() {
+      if (el.passwordInput.value === AppState.ACCESS_PASSWORD) {
+        el.loginScreen.style.display = "none";
+        el.app.style.display = "block";
+      } else {
+        alert("密码错误，请重新输入");
+        el.passwordInput.value = "";
+      }
+    }
+    function handleLogout() {
+      el.app.style.display = "none";
+      el.loginScreen.style.display = "block";
+      el.passwordInput.value = "";
+    }
+
+    // ===== 模态 =====
+    function showModal(m){ m.style.display="flex"; }
+    function hideModal(m){ m.style.display="none"; }
+
+    // ===== 主题 & 拖拽（沿用你的逻辑） =====
+    function addNewTheme(){
+      const name = el.themeNameInput.value.trim(); if(!name) return;
+      const id = Date.now();
+      const pos = autoPlacePosition(AppState.themes.length);
+      const newTheme = { id, name, subthemes: [], pos };
+      AppState.themes.push(newTheme);
+      saveData();
+      renderThemes();
+      hideModal(el.addThemeModal);
+      el.themeNameInput.value = "";
+    }
+
+    function renderThemes(){
+      el.themesContainer.innerHTML="";
+      AppState.themes.forEach((theme)=>{
+        const node = document.createElement("div");
+        node.className="theme-circle";
+        node.textContent = theme.name;
+        node.style.left = (theme.pos?.x || 20) + "px";
+        node.style.top  = (theme.pos?.y || 20) + "px";
+
+        let longPressTimer=null, dragged=false, pointerId=null, startX=0,startY=0,baseX=0,baseY=0;
+        const clearLP=()=>{ if(longPressTimer){ clearTimeout(longPressTimer); longPressTimer=null; }};
+
+        function onPointerDown(e){ pointerId=e.pointerId; node.setPointerCapture(pointerId);
+          startX=e.clientX; startY=e.clientY; baseX=parseFloat(node.style.left)||0; baseY=parseFloat(node.style.top)||0;
+          dragged=false; clearLP(); longPressTimer=setTimeout(()=>node.classList.add("deleting"),800);
+        }
+        function onPointerMove(e){
+          if(pointerId===null) return;
+          const dx=e.clientX-startX, dy=e.clientY-startY;
+          if(Math.abs(dx)+Math.abs(dy)>4){ dragged=true; node.classList.remove("deleting"); clearLP(); }
+          const containerRect=el.themesContainer.getBoundingClientRect();
+          const nodeRect=node.getBoundingClientRect();
+          const maxLeft = containerRect.width - nodeRect.width;
+          const maxTop  = containerRect.height - nodeRect.height;
+          const nx = clamp(baseX+dx, 0, maxLeft);
+          const ny = clamp(baseY+dy, 0, maxTop);
+          node.style.left = nx+"px"; node.style.top = ny+"px";
+        }
+        function onPointerUp(){
+          if(pointerId===null) return;
+          node.releasePointerCapture(pointerId); pointerId=null; clearLP();
+          const themeRef = AppState.themes.find(t=>t.id===theme.id);
+          if(themeRef){
+            themeRef.pos = { x: parseFloat(node.style.left)||0, y: parseFloat(node.style.top)||0 };
+            saveData();
+            updateThemesContainerHeight();
+          }
+        }
+
+        node.addEventListener("pointerdown", onPointerDown);
+        node.addEventListener("pointermove", onPointerMove);
+        node.addEventListener("pointerup", onPointerUp);
+        node.addEventListener("pointercancel", onPointerUp);
+
+        node.addEventListener("click", ()=>{
+          if(dragged || node.classList.contains("deleting")) return;
+          AppState.currentThemeId = theme.id;
+          switchView("theme");
+        });
+
+        const del=document.createElement("div"); del.className="delete-theme"; del.textContent="×";
+        del.addEventListener("click",(e)=>{ e.stopPropagation(); requestDelete({type:"theme", id:theme.id}); });
+        const ren=document.createElement("div"); ren.className="rename-theme"; ren.textContent="✎";
+        ren.addEventListener("click",(e)=>{ e.stopPropagation(); requestRename({type:"theme", id:theme.id}); });
+        node.appendChild(del); node.appendChild(ren);
+
+        el.themesContainer.appendChild(node);
+      });
+      updateThemesContainerHeight();
+    }
+
+    function updateThemesContainerHeight(){
+      const circles = el.themesContainer.querySelectorAll(".theme-circle");
+      let maxBottom=0;
+      circles.forEach((n)=>{
+        const top=parseFloat(n.style.top)||0; const h=n.offsetHeight||132;
+        maxBottom = Math.max(maxBottom, top + h + 20);
+      });
+      el.themesContainer.style.minHeight = Math.max(maxBottom, el.themesContainer.clientHeight) + "px";
+    }
+    function clamp(v,min,max){ return Math.min(Math.max(v,min),max); }
+    function autoPlacePosition(index){
+      const gap=26, item=130, step=item+gap, width=el.themesContainer.clientWidth||900;
+      const cols=Math.max(1, Math.floor((width-gap)/step));
+      const col=index%cols, row=Math.floor(index/cols);
+      return { x: gap + col*step, y: gap + row*step };
+    }
+
+    // ===== 小主题 & 编辑器（沿用） =====
+    function addNewSubtheme(){
+      const name=el.subthemeNameInput.value.trim(); if(!name) return;
+      const theme=AppState.themes.find(t=>t.id===AppState.currentThemeId); if(!theme) return;
+      theme.subthemes.push({ id: Date.now(), name, content: "" });
+      saveData(); renderSubthemes(); hideModal(el.addSubthemeModal); el.subthemeNameInput.value="";
+    }
+    function renderSubthemes(){
+      const theme=AppState.themes.find(t=>t.id===AppState.currentThemeId); if(!theme) return;
+      el.subthemesContainer.innerHTML="";
+      theme.subthemes.forEach((sub)=>{
+        const card=document.createElement("div"); card.className="subtheme-card"; card.textContent=sub.name;
+        let longPressTimer=null; const clearLP=()=>{ if(longPressTimer){ clearTimeout(longPressTimer); longPressTimer=null; } };
+        card.addEventListener("mousedown",()=>{ longPressTimer=setTimeout(()=>card.classList.add("deleting"),800); });
+        card.addEventListener("mouseup",clearLP);
+        card.addEventListener("mouseleave",()=>{ clearLP(); card.classList.remove("deleting"); });
+        card.addEventListener("click",()=>{ if(card.classList.contains("deleting")) return; AppState.currentSubthemeId=sub.id; switchView("subtheme"); });
+        const del=document.createElement("div"); del.className="delete-subtheme"; del.textContent="×";
+        del.addEventListener("click",(e)=>{ e.stopPropagation(); requestDelete({type:"subtheme", id:sub.id, themeId:theme.id}); });
+        const ren=document.createElement("div"); ren.className="rename-subtheme"; ren.textContent="✎";
+        ren.addEventListener("click",(e)=>{ e.stopPropagation(); requestRename({type:"subtheme", id:sub.id, themeId:theme.id}); });
+        card.appendChild(del); card.appendChild(ren);
+        el.subthemesContainer.appendChild(card);
+      });
+    }
+    function renderEditor(){
+      const theme=AppState.themes.find(t=>t.id===AppState.currentThemeId); if(!theme) return;
+      const sub=theme.subthemes.find(s=>s.id===AppState.currentSubthemeId); if(!sub) return;
+      el.contentEditor.innerHTML = sub.content || "";
+    }
+    function saveContent(){
+      const theme=AppState.themes.find(t=>t.id===AppState.currentThemeId); if(!theme) return;
+      const sub=theme.subthemes.find(s=>s.id===AppState.currentSubthemeId); if(!sub) return;
+      sub.content = el.contentEditor.innerHTML;
+      saveData();
+    }
+    function execCmd(cmd,val=null){ document.execCommand(cmd,false,val); saveContent(); }
+    function changeFontSize(delta){
+      const selection = window.getSelection();
+      if(selection.rangeCount>0 && !selection.isCollapsed){
+        const range=selection.getRangeAt(0);
+        const span=document.createElement("span");
+        let currentSize=16;
+        if(range.startContainer.parentElement.style.fontSize){ currentSize=parseInt(range.startContainer.parentElement.style.fontSize); }
+        else if(range.commonAncestorContainer.parentElement.style.fontSize){ currentSize=parseInt(range.commonAncestorContainer.parentElement.style.fontSize); }
+        const newSize=Math.max(8, Math.min(72, currentSize+delta));
+        span.style.fontSize=`${newSize}px`;
+        span.appendChild(range.extractContents());
+        range.insertNode(span);
+        saveContent();
+      }else{
+        let currentSize=parseInt(getComputedStyle(el.contentEditor).fontSize)||16;
+        const newSize=Math.max(8, Math.min(72, currentSize+delta));
+        el.contentEditor.style.fontSize=`${newSize}px`;
+        saveContent();
+      }
+    }
+
+    // ===== 删除 / 重命名（沿用） =====
+    function requestDelete(item){ AppState.deletingItem=item; el.deletePasswordInput.value=""; showModal(el.deleteModal); }
+    function confirmDelete(){
+      if(el.deletePasswordInput.value===AppState.DELETE_PASSWORD){
+        if(AppState.deletingItem.type==="theme"){
+          AppState.themes = AppState.themes.filter(t=>t.id!==AppState.deletingItem.id);
+          saveData(); renderThemes();
+        }else if(AppState.deletingItem.type==="subtheme"){
+          const theme=AppState.themes.find(t=>t.id===AppState.deletingItem.themeId);
+          if(theme){ theme.subthemes = theme.subthemes.filter(s=>s.id!==AppState.deletingItem.id); saveData(); renderSubthemes(); }
+        }
+        hideModal(el.deleteModal); AppState.deletingItem=null;
+      }else{ alert("删除密码错误"); el.deletePasswordInput.value=""; }
+    }
+    function requestRename(item){ AppState.renamingItem=item; el.renameInput.value=""; showModal(el.renameModal); }
+    function confirmRename(){
+      const newName=el.renameInput.value.trim(); if(!newName) return;
+      if(AppState.renamingItem.type==="theme"){
+        const t=AppState.themes.find(x=>x.id===AppState.renamingItem.id);
+        if(t){ t.name=newName; saveData(); renderThemes(); }
+      }else if(AppState.renamingItem.type==="subtheme"){
+        const theme=AppState.themes.find(x=>x.id===AppState.renamingItem.themeId);
+        if(theme){ const s=theme.subthemes.find(y=>y.id===AppState.renamingItem.id); if(s){ s.name=newName; saveData(); renderSubthemes(); } }
+      }
+      hideModal(el.renameModal); AppState.renamingItem=null;
+    }
+
+    // ===== 视图切换（沿用） =====
+    function switchView(view){
+      el.mainView.style.display="none";
+      el.themeView.style.display="none";
+      el.subthemeView.style.display="none";
+      if(view==="main") el.mainView.style.display="block";
+      else if(view==="theme"){ el.themeView.style.display="block"; renderSubthemes(); }
+      else if(view==="subtheme"){ el.subthemeView.style.display="block"; renderEditor(); }
+      AppState.currentView=view;
+    }
+
+    // ======= ★ 核心：Supabase 同步 + 本地缓存 =======
+
+    // 本地缓存键
+    const LS_KEY = "memoryTreeData_v1";
+
+    // 读取：优先 Supabase，其次 localStorage
+    async function loadData(){
+      try{
+        const { data, error } = await supabase.from("kv").select("value").eq("id", DOC_ID).maybeSingle();
+        if(error) throw error;
+
+        if(!data){ // 首次写入空文档
+          await supabase.from("kv").insert({ id: DOC_ID, value: { themes: [] } });
+          AppState.themes = [];
+        }else{
+          AppState.themes = Array.isArray(data.value) ? data.value : (data.value?.themes || []);
+        }
+        // 同步一份到本地缓存
+        localStorage.setItem(LS_KEY, JSON.stringify(AppState.themes));
+      }catch(e){
+        console.warn("Load from Supabase failed, fallback to localStorage:", e?.message || e);
+        const saved = localStorage.getItem(LS_KEY);
+        if(saved) AppState.themes = JSON.parse(saved);
+      }
+    }
+
+    // 保存：写 Supabase，同时更新本地缓存
+    let saving = null; // 合并快速多次保存
+    function saveData(){
+      localStorage.setItem(LS_KEY, JSON.stringify(AppState.themes));
+      if(saving) return;
+      saving = setTimeout(async ()=>{
+        saving=null;
+        try{
+          const payload = { themes: AppState.themes };
+          const { error } = await supabase.from("kv").upsert({ id: DOC_ID, value: payload, updated_at: new Date().toISOString() });
+          if(error) console.error("save error:", error.message);
+        }catch(e){ console.error("save failed:", e?.message || e); }
+      }, 300); // 300ms 内合并为一次
+    }
+
+    // 实时订阅：其它设备有更新时，自动拉取并刷新
+    function subscribeRealtime(){
+      supabase
+        .channel("kv_changes")
+        .on("postgres_changes",
+            { event: "*", schema: "public", table: "kv", filter: `id=eq.${DOC_ID}` },
+            (payload) => {
+              const val = payload.new?.value;
+              const next = Array.isArray(val) ? val : (val?.themes || []);
+              // 如果与本地不同，才更新 UI（避免本机 save 引起的重复渲染）
+              const local = JSON.stringify(AppState.themes);
+              const incoming = JSON.stringify(next);
+              if(local !== incoming){
+                AppState.themes = next;
+                localStorage.setItem(LS_KEY, JSON.stringify(AppState.themes));
+                // 根据当前视图刷新
+                if(AppState.currentView === "main") renderThemes();
+                else if(AppState.currentView === "theme") renderSubthemes();
+                else if(AppState.currentView === "subtheme") renderEditor();
+              }
+            })
+        .subscribe();
+    }
+
+    // ===== 页面就绪后启动 =====
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+
+  <!-- 保持你的 service worker 注册（PWA） -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('./service-worker.js').catch(function(e){console.log('SW reg failed', e);});
+      });
+    }
+  </script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('./service-worker.js').catch(function(e){console.log('SW reg failed', e);});
+  });
+}
+</script>
+
+</body>
+</html>
